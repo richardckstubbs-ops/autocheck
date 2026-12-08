@@ -1,0 +1,1103 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Lusaka 25-Point Car Inspection & WhatsApp Report Tool</title>
+  <!-- Tailwind CSS for responsive, mobile-first field utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom scrollbar for clean mobile look */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.3);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen pb-28 selection:bg-amber-200">
+
+  <!-- Sticky Top App Bar & Live Progress -->
+  <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-lg border-b border-slate-800">
+    <div class="max-w-2xl mx-auto px-4 py-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-lg shadow-inner shrink-0">
+            <!-- Inline Wrench/Car SVG Icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">Lusaka Auto Inspect</h1>
+            <p class="text-[11px] text-slate-400 font-medium">25-Point ZRA/RTSA & Mechanical Field Tool</p>
+          </div>
+        </div>
+
+        <button id="btnResetTop" type="button" onclick="confirmResetModal()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-xs font-semibold text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          <span>New Car</span>
+        </button>
+      </div>
+
+      <!-- Progress Bar & Live Repair Tally -->
+      <div class="mt-3">
+        <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+          <span id="progressText" class="text-slate-300">0 / 25 Checked</span>
+          <span id="headerRepairTotal" class="text-amber-400 font-bold">Est. Repairs: K0</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden p-0.5">
+          <div id="progressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-2xl mx-auto px-3 sm:px-4 pt-4 space-y-5">
+
+    <!-- Offline Ready Banner -->
+    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-between text-xs text-emerald-900">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse shrink-0"></span>
+        <span class="font-medium">Auto-saved locally on device — works offline in car yards.</span>
+      </div>
+      <span id="saveIndicator" class="text-[11px] font-bold text-emerald-700 shrink-0 ml-2">Saved</span>
+    </div>
+
+    <!-- SECTION 1: VEHICLE, SELLER & INSPECTOR DETAILS -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="bg-slate-800 text-white px-4 py-3 flex items-center justify-between">
+        <h2 class="text-sm font-bold uppercase tracking-wider flex items-center gap-2">
+          <span>1. Vehicle & Seller Info</span>
+        </h2>
+        <span class="text-[11px] text-slate-300 font-medium">ZMW (K)</span>
+      </div>
+
+      <div class="p-4 space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inpDate" class="block text-xs font-bold text-slate-700 mb-1">Inspection Date</label>
+            <input type="date" id="inpDate" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-900 focus:bg-white focus:border-slate-900 focus:outline-none">
+          </div>
+          <div>
+            <label for="inpLocation" class="block text-xs font-bold text-slate-700 mb-1">Location / Car Yard</label>
+            <input type="text" id="inpLocation" placeholder="e.g., Great East Rd / Arcades Yard" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-900 focus:bg-white focus:border-slate-900 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inpCarModel" class="block text-xs font-bold text-slate-700 mb-1">Car Year, Make & Model</label>
+            <input type="text" id="inpCarModel" placeholder="e.g., 2015 Toyota Allion 1.8" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-900 focus:bg-white focus:border-slate-900 focus:outline-none">
+          </div>
+          <div>
+            <label for="inpPlateVin" class="block text-xs font-bold text-slate-700 mb-1">Plate Number / Last 6 VIN</label>
+            <input type="text" id="inpPlateVin" placeholder="e.g., BAZ 4812 / ZRT260-304912" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-900 uppercase focus:bg-white focus:border-slate-900 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inpMileage" class="block text-xs font-bold text-slate-700 mb-1">Displayed Odometer (km)</label>
+            <input type="text" id="inpMileage" inputmode="numeric" placeholder="e.g., 98,400 km" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-900 focus:bg-white focus:border-slate-900 focus:outline-none">
+          </div>
+          <div>
+            <label for="inpAskingPrice" class="block text-xs font-bold text-slate-700 mb-1">Seller Asking Price (ZMW)</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-extrabold text-slate-500">K</span>
+              <input type="number" id="inpAskingPrice" inputmode="numeric" min="0" step="500" placeholder="e.g., 145000" class="w-full rounded-xl border border-slate-300 bg-slate-50 pl-8 pr-3 py-2.5 text-sm font-bold text-slate-900 focus:bg-white focus:border-slate-900 focus:outline-none">
+            </div>
+          </div>
+        </div>
+
+        <!-- Inspector Details (Persisted across resets) -->
+        <div class="pt-2 border-t border-slate-200">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-slate-700">Your Inspector Details</span>
+            <span class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">Saved permanently</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <input type="text" id="inpInspectorName" placeholder="Your Full Name" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-900 focus:bg-white focus:border-slate-900 focus:outline-none">
+            </div>
+            <div>
+              <input type="tel" id="inpInspectorPhone" placeholder="Your Phone / WhatsApp (e.g., 097...)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-900 focus:bg-white focus:border-slate-900 focus:outline-none">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: INTERACTIVE 25-POINT CHECKLIST -->
+    <section class="space-y-3" id="checklistContainer">
+      <!-- Categories and 25 items rendered dynamically by JS -->
+    </section>
+
+    <!-- SECTION 3: VERDICT, SUMMARY & FINANCIAL BREAKDOWN -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="bg-slate-800 text-white px-4 py-3 flex items-center justify-between">
+        <h2 class="text-sm font-bold uppercase tracking-wider">3. Verdict & Price Negotiation Math</h2>
+        <span class="text-xs font-semibold text-amber-400">Auto-Calculated</span>
+      </div>
+
+      <div class="p-4 space-y-4">
+        <!-- Financial Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+            <div class="text-[11px] font-bold uppercase text-slate-500">Seller Asking</div>
+            <div id="dispAsking" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">K0</div>
+          </div>
+          <div class="rounded-xl bg-amber-50 border border-amber-200 p-3">
+            <div class="text-[11px] font-bold uppercase text-amber-800">Est. Repairs</div>
+            <div id="dispRepairs" class="text-base sm:text-lg font-extrabold text-amber-700 mt-0.5">K0</div>
+          </div>
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
+            <div class="text-[11px] font-bold uppercase text-emerald-800">Recommended Offer</div>
+            <div id="dispOffer" class="text-base sm:text-lg font-extrabold text-emerald-800 mt-0.5">K0</div>
+          </div>
+        </div>
+
+        <!-- Verdict Selector (Auto + Manual Override) -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-bold text-slate-700">Overall Inspection Verdict</label>
+            <button type="button" id="btnAutoVerdict" onclick="setAutoVerdictMode()" class="text-xs font-bold text-blue-700 underline hidden">Reset to Auto-Verdict</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" id="verdictBtn_BUY" onclick="selectManualVerdict('BUY')" class="py-3 px-2 rounded-xl border-2 text-xs sm:text-sm font-extrabold transition text-center">
+              🟢 BUY
+            </button>
+            <button type="button" id="verdictBtn_NEGOTIATE" onclick="selectManualVerdict('NEGOTIATE')" class="py-3 px-2 rounded-xl border-2 text-xs sm:text-sm font-extrabold transition text-center">
+              🟡 NEGOTIATE
+            </button>
+            <button type="button" id="verdictBtn_WALK_AWAY" onclick="selectManualVerdict('WALK_AWAY')" class="py-3 px-2 rounded-xl border-2 text-xs sm:text-sm font-extrabold transition text-center">
+              🔴 WALK AWAY
+            </button>
+          </div>
+          <p id="verdictReasonHint" class="text-xs text-slate-600 mt-1.5 font-medium"></p>
+        </div>
+
+        <!-- Custom 1-Sentence Inspector Summary -->
+        <div>
+          <label for="inpCustomSummary" class="block text-xs font-bold text-slate-700 mb-1">1-Sentence Inspector Summary (Optional override)</label>
+          <textarea id="inpCustomSummary" rows="2" placeholder="Leave blank for automatic summary, or type your own (e.g., Clean engine & gearbox, but needs front bushings and 2 tires)." class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:bg-white focus:border-slate-900 focus:outline-none"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: LIVE WHATSAPP REPORT PREVIEW & SHARE ACTIONS -->
+    <section id="reportSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="bg-emerald-800 text-white px-4 py-3 flex items-center justify-between">
+        <h2 class="text-sm font-bold uppercase tracking-wider flex items-center gap-2">
+          <span>4. WhatsApp Client Report</span>
+        </h2>
+        <span class="text-[11px] bg-emerald-950/60 px-2.5 py-0.5 rounded-full font-semibold">Live Preview</span>
+      </div>
+
+      <div class="p-4 space-y-4">
+        <!-- Formatted Message Box -->
+        <div class="bg-[#e5ddd5] p-3 rounded-2xl border border-slate-300">
+          <div class="bg-[#dcf8c6] text-slate-900 rounded-xl p-3.5 shadow-sm border border-emerald-200/80">
+            <pre id="whatsappReportPreview" class="whitespace-pre-wrap font-sans text-xs sm:text-[13px] leading-relaxed text-slate-900 break-words"></pre>
+          </div>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" id="btnCopyReport" onclick="copyReportToClipboard()" class="w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span id="copyBtnLabel">Copy Report for WhatsApp</span>
+          </button>
+
+          <a id="btnShareWhatsApp" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            </svg>
+            <span>Share Directly to WhatsApp</span>
+          </a>
+        </div>
+
+        <!-- Secondary Reset Action -->
+        <button type="button" onclick="confirmResetModal()" class="w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs border border-slate-300 transition">
+          Reset Vehicle & Checklist for Next Car (Keeps Inspector Info)
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Sticky Bottom Quick-Jump Bar for Mobile Thumb Access -->
+  <div class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-3 py-2.5 shadow-lg">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div id="bottomVerdictBadge" class="text-xs font-extrabold text-slate-800 truncate">Verdict: Pending Checks</div>
+        <div id="bottomOfferSummary" class="text-[11px] font-semibold text-slate-500 truncate">Tap items above to build report</div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="scrollToReport()" class="px-3.5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow">
+          View Report
+        </button>
+        <button type="button" onclick="copyReportToClipboard()" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow">
+          Copy
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Modal Dialog for Reset Confirmation (Replaces forbidden confirm()) -->
+  <div id="resetModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 font-extrabold text-lg">!</div>
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Start New Car Inspection?</h3>
+          <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+            This will clear the current vehicle details, all 25 checklist items, and repair estimates. Your <strong>Inspector Name & Phone</strong> will stay saved.
+          </p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" onclick="closeResetModal()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">
+          Cancel
+        </button>
+        <button type="button" onclick="executeResetForNextCar()" class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs">
+          Yes, Clear & Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toastBanner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-full shadow-xl text-xs font-bold opacity-0 pointer-events-none transition-opacity duration-200 flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastText">Report copied to clipboard!</span>
+  </div>
+
+  <script>
+    /**
+     * LUSAKA 25-POINT PRE-PURCHASE CAR INSPECTION DATA & LOGIC
+     * Self-contained, offline-capable field tool with localStorage persistence.
+     */
+
+    // Complete 25-point specification organized into 5 Lusaka-specific categories
+    const CATEGORIES = [
+      {
+        id: 'cat_docs',
+        title: 'Category 1: Paperwork & Identity (ZRA / RTSA)',
+        shortTitle: 'ZRA & RTSA Docs',
+        badge: '5 Points'
+      },
+      {
+        id: 'cat_engine',
+        title: 'Category 2: Engine Bay & Fluids (Cold Start)',
+        shortTitle: 'Engine & Cooling',
+        badge: '7 Points'
+      },
+      {
+        id: 'cat_exterior',
+        title: 'Category 3: Exterior, Chassis & Underbody',
+        shortTitle: 'Body & Chassis',
+        badge: '5 Points'
+      },
+      {
+        id: 'cat_interior',
+        title: 'Category 4: Interior & Odometer Verification',
+        shortTitle: 'Interior & Electrics',
+        badge: '3 Points'
+      },
+      {
+        id: 'cat_road',
+        title: 'Category 5: Road Test (Gearbox, Brakes & Suspension)',
+        shortTitle: 'Gearbox, Brakes & Suspension',
+        badge: '5 Points'
+      }
+    ];
+
+    const CHECKLIST_ITEMS = [
+      // Category 1: Paperwork & Identity (5 items)
+      {
+        id: 1,
+        catId: 'cat_docs',
+        title: 'White Book (Registration Card) vs. Seller ID',
+        hint: 'Verify owner name matches seller ID or valid signed sale authority.'
+      },
+      {
+        id: 2,
+        catId: 'cat_docs',
+        title: 'Chassis / VIN & Engine Number Match',
+        hint: 'Physically match firewall/door-pillar VIN & engine block stamp to White Book.'
+      },
+      {
+        id: 3,
+        catId: 'cat_docs',
+        title: 'ZRA Customs Clearance & Duty Status',
+        hint: 'Confirm full duty paid (no temporary import/rebate holds or ZRA flags).'
+      },
+      {
+        id: 4,
+        catId: 'cat_docs',
+        title: 'RTSA Road Tax, Fitness (COF) & Insurance',
+        hint: 'Check windscreen discs & expiry dates to avoid immediate RTSA fines.'
+      },
+      {
+        id: 5,
+        catId: 'cat_docs',
+        title: 'JEVIC / EAA Certificate & Auction Sheet vs. Odometer',
+        hint: 'Compare export mileage against cluster to catch rolled-back odometers.'
+      },
+
+      // Category 2: Engine Bay & Fluids (7 items)
+      {
+        id: 6,
+        catId: 'cat_engine',
+        title: 'Cold-Start Engine Crank & Idle Behavior',
+        hint: 'Feel exhaust manifold before starting; listen for timing chain rattle or lifter tick.'
+      },
+      {
+        id: 7,
+        catId: 'cat_engine',
+        title: 'Engine Oil Dipstick & Oil Cap Check',
+        hint: 'Check oil level, burnt smell, or milky/creamy sludge (head gasket failure).'
+      },
+      {
+        id: 8,
+        catId: 'cat_engine',
+        title: 'Coolant Reservoir & Radiator Condition',
+        hint: 'Check for rusty/muddy water (overheating history), oil mix, or radiator leaks.'
+      },
+      {
+        id: 9,
+        catId: 'cat_engine',
+        title: 'Automatic Transmission Fluid (ATF) / Clutch Fluid',
+        hint: 'Check ATF color (cherry red vs. burnt dark brown/black) & level.'
+      },
+      {
+        id: 10,
+        catId: 'cat_engine',
+        title: 'Blow-By & Exhaust Smoke Test',
+        hint: 'Check oil filler cap pressure; watch tailpipe for blue, white, or heavy black smoke.'
+      },
+      {
+        id: 11,
+        catId: 'cat_engine',
+        title: 'Serpentine Belts, Hoses & Valve Cover Gaskets',
+        hint: 'Look for cracked drive belts, swollen coolant hoses, and active oil leaks.'
+      },
+      {
+        id: 12,
+        catId: 'cat_engine',
+        title: 'Battery Age & Alternator Charging Output',
+        hint: 'Check terminal corrosion & steady charging under headlights + A/C load.'
+      },
+
+      // Category 3: Exterior, Chassis & Underbody (5 items)
+      {
+        id: 13,
+        catId: 'cat_exterior',
+        title: 'Panel Gaps, Overspray & Accident Repair Signs',
+        hint: 'Inspect door/fender gaps, mismatched paint, and fresh radiator support bolts.'
+      },
+      {
+        id: 14,
+        catId: 'cat_exterior',
+        title: 'Underbody Frame, Crossmember & Rust Inspection',
+        hint: 'Check underneath for bent rails, coastal rust, or fresh underseal hiding rot.'
+      },
+      {
+        id: 15,
+        catId: 'cat_exterior',
+        title: 'Shock Absorbers, Control Arm Bushings & CV Boots',
+        hint: 'Inspect leaking shocks, torn CV boots, and cracked lower arm bushings.'
+      },
+      {
+        id: 16,
+        catId: 'cat_exterior',
+        title: 'Tire Tread Depth, Uneven Wear & Spare Wheel',
+        hint: 'Uneven inner/outer wear indicates alignment/suspension issues; check spare & jack.'
+      },
+      {
+        id: 17,
+        catId: 'cat_exterior',
+        title: 'All Exterior Lights, Wipers & Horn',
+        hint: 'Test low/high beams, indicators, brake lights, reverse lights, hazards & wipers.'
+      },
+
+      // Category 4: Interior & Odometer Verification (3 items)
+      {
+        id: 18,
+        catId: 'cat_interior',
+        title: 'Dashboard Warning Lights (Key-On Bulb Check)',
+        hint: 'Confirm Check Engine, ABS & Airbag lights come ON with key and turn OFF after start.'
+      },
+      {
+        id: 19,
+        catId: 'cat_interior',
+        title: 'Pedal Rubber, Steering Wheel & Seat Wear vs. Odometer',
+        hint: 'Worn pedal rubber or shiny steering wheel on a low-km car signals rollback.'
+      },
+      {
+        id: 20,
+        catId: 'cat_interior',
+        title: 'Air Conditioning (Cold Air) & Interior Electronics',
+        hint: 'Verify A/C blows ice cold, plus all power windows, central lock & mirrors work.'
+      },
+
+      // Category 5: Road Test (5 items)
+      {
+        id: 21,
+        catId: 'cat_road',
+        title: 'Gearbox Engagement & Shift Quality (Cold & Warm)',
+        hint: 'Test D & R for delayed engagement, harsh thuds, CVT shudder, or clutch slip.'
+      },
+      {
+        id: 22,
+        catId: 'cat_road',
+        title: 'Engine Acceleration & Overheating Under Load',
+        hint: 'Monitor temp gauge during brisk acceleration and idling with A/C on.'
+      },
+      {
+        id: 23,
+        catId: 'cat_road',
+        title: 'Suspension Noise Over Speed Bumps & Rough Roads',
+        hint: 'Listen for clunks from stabilizer links, ball joints, or worn shock mounts.'
+      },
+      {
+        id: 24,
+        catId: 'cat_road',
+        title: 'Steering Alignment, Rack Play & Full-Lock CV Clicks',
+        hint: 'Check straight tracking and drive tight left/right circles for clicking CV joints.'
+      },
+      {
+        id: 25,
+        catId: 'cat_road',
+        title: 'Braking Performance, Pedal Feel & Handbrake Hold',
+        hint: 'Check for steering shake (warped discs), spongy pedal & handbrake hold on slope.'
+      }
+    ];
+
+    // Storage Keys
+    const STORAGE_KEY_INSPECTION = 'lusaka_auto_inspect_v1';
+    const STORAGE_KEY_INSPECTOR = 'lusaka_auto_inspector_profile_v1';
+
+    // Default state factory
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const local = new Date(now.getTime() - (offset * 60 * 1000));
+      return local.toISOString().split('T')[0];
+    }
+
+    function createDefaultInspectionState() {
+      const checks = {};
+      CHECKLIST_ITEMS.forEach(item => {
+        checks[item.id] = {
+          status: null, // 'PASS' | 'ISSUE' | 'CRITICAL' | null
+          note: '',
+          cost: ''
+        };
+      });
+      return {
+        date: getTodayISO(),
+        location: '',
+        carModel: '',
+        plateVin: '',
+        mileage: '',
+        askingPrice: '',
+        manualVerdict: null, // null (auto) | 'BUY' | 'NEGOTIATE' | 'WALK_AWAY'
+        customSummary: '',
+        collapsedCats: {},
+        checks
+      };
+    }
+
+    let state = createDefaultInspectionState();
+    let inspectorProfile = { name: '', phone: '' };
+
+    // Load saved data from localStorage
+    function loadSavedState() {
+      try {
+        const savedProfile = localStorage.getItem(STORAGE_KEY_INSPECTOR);
+        if (savedProfile) {
+          inspectorProfile = JSON.parse(savedProfile);
+        }
+        const savedInspection = localStorage.getItem(STORAGE_KEY_INSPECTION);
+        if (savedInspection) {
+          const parsed = JSON.parse(savedInspection);
+          state = {
+            ...createDefaultInspectionState(),
+            ...parsed,
+            checks: {
+              ...createDefaultInspectionState().checks,
+              ...(parsed.checks || {})
+            }
+          };
+        }
+      } catch (err) {
+        console.error('Error loading localStorage state:', err);
+      }
+    }
+
+    // Save current state to localStorage
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY_INSPECTION, JSON.stringify(state));
+        localStorage.setItem(STORAGE_KEY_INSPECTOR, JSON.stringify(inspectorProfile));
+        const ind = document.getElementById('saveIndicator');
+        if (ind) {
+          ind.textContent = 'Saved';
+          ind.classList.remove('text-amber-600');
+          ind.classList.add('text-emerald-700');
+        }
+      } catch (err) {
+        console.error('Error saving state:', err);
+      }
+    }
+
+    // Format number into clean ZMW currency string (e.g., K145,000)
+    function formatZMW(num) {
+      const val = Math.round(Number(num) || 0);
+      return 'K' + val.toLocaleString('en-US');
+    }
+
+    // Build the 5 collapsible category cards and 25 items
+    function renderChecklist() {
+      const container = document.getElementById('checklistContainer');
+      container.innerHTML = '';
+
+      CATEGORIES.forEach(cat => {
+        const catItems = CHECKLIST_ITEMS.filter(i => i.catId === cat.id);
+        const checkedCount = catItems.filter(i => state.checks[i.id]?.status !== null).length;
+        const issueCount = catItems.filter(i => state.checks[i.id]?.status === 'ISSUE').length;
+        const critCount = catItems.filter(i => state.checks[i.id]?.status === 'CRITICAL').length;
+        const isCollapsed = !!state.collapsedCats[cat.id];
+
+        const sectionEl = document.createElement('div');
+        sectionEl.className = 'bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden';
+
+        // Category Header
+        const headerBtn = document.createElement('button');
+        headerBtn.type = 'button';
+        headerBtn.onclick = () => toggleCategory(cat.id);
+        headerBtn.className = 'w-full bg-slate-800 hover:bg-slate-750 text-white px-4 py-3 flex items-center justify-between text-left transition';
+
+        let statusPills = `<span class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-700 text-slate-200">${checkedCount}/${catItems.length}</span>`;
+        if (critCount > 0) {
+          statusPills += ` <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white">${critCount} Crit</span>`;
+        } else if (issueCount > 0) {
+          statusPills += ` <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500 text-slate-950">${issueCount} Issue</span>`;
+        }
+
+        headerBtn.innerHTML = `
+          <div class="pr-2">
+            <div class="text-xs sm:text-sm font-extrabold tracking-wide">${cat.title}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${statusPills}
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-300 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </div>
+        `;
+        sectionEl.appendChild(headerBtn);
+
+        // Category Body
+        const bodyDiv = document.createElement('div');
+        bodyDiv.className = isCollapsed ? 'hidden' : 'divide-y divide-slate-200';
+
+        catItems.forEach(item => {
+          const checkData = state.checks[item.id] || { status: null, note: '', cost: '' };
+          const status = checkData.status;
+
+          // Card background highlight based on status
+          let rowBg = 'bg-white';
+          if (status === 'PASS') rowBg = 'bg-emerald-50/40';
+          if (status === 'ISSUE') rowBg = 'bg-amber-50/60';
+          if (status === 'CRITICAL') rowBg = 'bg-rose-50/60';
+
+          const itemDiv = document.createElement('div');
+          itemDiv.id = `item_card_${item.id}`;
+          itemDiv.className = `p-3.5 sm:p-4 transition-colors ${rowBg}`;
+
+          // Status Buttons Styling
+          const passActive = status === 'PASS'
+            ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm'
+            : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-50';
+          const issueActive = status === 'ISSUE'
+            ? 'bg-amber-500 text-slate-950 border-amber-600 shadow-sm'
+            : 'bg-white text-slate-700 border-slate-300 hover:bg-amber-50';
+          const critActive = status === 'CRITICAL'
+            ? 'bg-rose-600 text-white border-rose-700 shadow-sm'
+            : 'bg-white text-slate-700 border-slate-300 hover:bg-rose-50';
+
+          const showFaultInputs = (status === 'ISSUE' || status === 'CRITICAL' || checkData.note || checkData.cost);
+
+          itemDiv.innerHTML = `
+            <div class="flex items-start gap-2.5">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-slate-200 text-slate-800 text-xs font-extrabold shrink-0 mt-0.5">
+                ${item.id}
+              </span>
+              <div class="flex-1 min-w-0">
+                <div class="text-sm font-bold text-slate-900 leading-snug">${item.title}</div>
+                <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">${item.hint}</p>
+
+                <!-- 3 Thumb-Friendly Status Buttons -->
+                <div class="grid grid-cols-3 gap-2 mt-3">
+                  <button type="button" onclick="setItemStatus(${item.id}, 'PASS')" class="py-2.5 px-2 rounded-xl border text-xs font-extrabold transition flex items-center justify-center gap-1 ${passActive}">
+                    <span>✓ Pass</span>
+                  </button>
+                  <button type="button" onclick="setItemStatus(${item.id}, 'ISSUE')" class="py-2.5 px-2 rounded-xl border text-xs font-extrabold transition flex items-center justify-center gap-1 ${issueActive}">
+                    <span>! Issue</span>
+                  </button>
+                  <button type="button" onclick="setItemStatus(${item.id}, 'CRITICAL')" class="py-2.5 px-2 rounded-xl border text-xs font-extrabold transition flex items-center justify-center gap-1 ${critActive}">
+                    <span>✕ Critical</span>
+                  </button>
+                </div>
+
+                <!-- Repair Note & ZMW Cost Inputs (Auto-expanded on Issue/Critical or optional toggle) -->
+                <div id="fault_box_${item.id}" class="${showFaultInputs ? 'mt-3 pt-2.5 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-3 gap-2' : 'hidden'}">
+                  <div class="sm:col-span-2">
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Fault / Note (Shows in Report)</label>
+                    <input type="text" value="${escapeHtml(checkData.note)}" oninput="updateItemNote(${item.id}, this.value)" placeholder="e.g., Cracked lower arm bushings" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none">
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Est. Repair (ZMW)</label>
+                    <div class="relative">
+                      <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-extrabold text-slate-500">K</span>
+                      <input type="number" inputmode="numeric" min="0" step="50" value="${escapeHtml(checkData.cost)}" oninput="updateItemCost(${item.id}, this.value)" placeholder="0" class="w-full rounded-xl border border-slate-300 bg-white pl-7 pr-2.5 py-2 text-xs font-bold text-slate-900 focus:border-slate-900 focus:outline-none">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+          bodyDiv.appendChild(itemDiv);
+        });
+
+        sectionEl.appendChild(bodyDiv);
+        container.appendChild(sectionEl);
+      });
+    }
+
+    // Safely escape attribute values
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // Toggle category collapse
+    function toggleCategory(catId) {
+      state.collapsedCats[catId] = !state.collapsedCats[catId];
+      persistState();
+      renderChecklist();
+    }
+
+    // Set item status (tapping active status again toggles it off to null)
+    function setItemStatus(itemId, newStatus) {
+      const current = state.checks[itemId].status;
+      state.checks[itemId].status = (current === newStatus) ? null : newStatus;
+      persistState();
+      renderChecklist();
+      recalculateAndRenderReport();
+    }
+
+    // Update item note without re-rendering whole checklist (preserves keyboard focus)
+    function updateItemNote(itemId, value) {
+      state.checks[itemId].note = value;
+      persistState();
+      recalculateAndRenderReport();
+    }
+
+    // Update item repair cost without losing keyboard focus
+    function updateItemCost(itemId, value) {
+      state.checks[itemId].cost = value;
+      persistState();
+      recalculateAndRenderReport();
+    }
+
+    // Determine automatic verdict based on checks and repair cost ratio
+    function computeAutomaticVerdict() {
+      const criticalItems = CHECKLIST_ITEMS.filter(i => state.checks[i.id]?.status === 'CRITICAL');
+      const issueItems = CHECKLIST_ITEMS.filter(i => state.checks[i.id]?.status === 'ISSUE');
+      const checkedCount = CHECKLIST_ITEMS.filter(i => state.checks[i.id]?.status !== null).length;
+
+      // Any critical paperwork trap (IDs 1-5) or critical mechanical/structural failure
+      const hasDocCritical = criticalItems.some(i => i.catId === 'cat_docs');
+      const totalRepairs = getTotalRepairCost();
+      const asking = Number(state.askingPrice) || 0;
+
+      if (criticalItems.length > 0 || (asking > 0 && totalRepairs / asking >= 0.25)) {
+        let reason = '';
+        if (hasDocCritical) {
+          reason = 'Auto-Verdict: Critical ZRA/RTSA or identity red flag detected.';
+        } else if (criticalItems.length > 0) {
+          reason = `Auto-Verdict: ${criticalItems.length} critical mechanical/structural fault(s) found.`;
+        } else {
+          reason = 'Auto-Verdict: Estimated repairs exceed 25% of asking price.';
+        }
+        return { code: 'WALK_AWAY', reason };
+      }
+
+      if (issueItems.length > 0 || totalRepairs > 0) {
+        return {
+          code: 'NEGOTIATE',
+          reason: `Auto-Verdict: ${issueItems.length} repair/maintenance item(s) found — use repair quote to negotiate price.`
+        };
+      }
+
+      return {
+        code: 'BUY',
+        reason: checkedCount > 0
+          ? 'Auto-Verdict: No major mechanical, structural, or paperwork issues found.'
+          : 'Auto-Verdict: Defaults to BUY until issues or critical faults are marked.'
+      };
+    }
+
+    function getTotalRepairCost() {
+      return CHECKLIST_ITEMS.reduce((sum, item) => {
+        const c = state.checks[item.id];
+        if (!c) return sum;
+        const val = parseFloat(c.cost);
+        return sum + (isNaN(val) || val < 0 ? 0 : val);
+      }, 0);
+    }
+
+    function selectManualVerdict(code) {
+      state.manualVerdict = code;
+      persistState();
+      recalculateAndRenderReport();
+    }
+
+    function setAutoVerdictMode() {
+      state.manualVerdict = null;
+      persistState();
+      recalculateAndRenderReport();
+    }
+
+    // Helper to build a single concise system summary line for the WhatsApp report
+    function buildSystemLine(catId, defaultCleanText) {
+      const items = CHECKLIST_ITEMS.filter(i => i.catId === catId);
+      const crits = items.filter(i => state.checks[i.id]?.status === 'CRITICAL');
+      const issues = items.filter(i => state.checks[i.id]?.status === 'ISSUE');
+      const passes = items.filter(i => state.checks[i.id]?.status === 'PASS');
+
+      if (crits.length === 0 && issues.length === 0) {
+        if (passes.length === 0) return 'Not yet inspected';
+        return `${defaultCleanText} (${passes.length}/${items.length} OK)`;
+      }
+
+      const flagged = [...crits, ...issues].map(i => {
+        const note = state.checks[i.id]?.note?.trim();
+        const prefix = state.checks[i.id]?.status === 'CRITICAL' ? '[CRITICAL] ' : '';
+        return prefix + (note ? note : i.title);
+      });
+      return flagged.join('; ');
+    }
+
+    // Master calculation & live report builder
+    function recalculateAndRenderReport() {
+      // 1. Progress & Header Tallies
+      const checkedCount = CHECKLIST_ITEMS.filter(i => state.checks[i.id]?.status !== null).length;
+      const pct = Math.round((checkedCount / CHECKLIST_ITEMS.length) * 100);
+      const totalRepairs = getTotalRepairCost();
+      const asking = Number(state.askingPrice) || 0;
+      const recommendedOffer = Math.max(0, asking - totalRepairs);
+
+      document.getElementById('progressText').textContent = `${checkedCount} / 25 Checked (${pct}%)`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('headerRepairTotal').textContent = `Est. Repairs: ${formatZMW(totalRepairs)}`;
+
+      // 2. Financial Cards
+      document.getElementById('dispAsking').textContent = asking > 0 ? formatZMW(asking) : 'Not set';
+      document.getElementById('dispRepairs').textContent = formatZMW(totalRepairs);
+      document.getElementById('dispOffer').textContent = asking > 0 ? formatZMW(recommendedOffer) : 'Enter asking price';
+
+      // 3. Verdict Calculation & Button Highlighting
+      const autoVerdict = computeAutomaticVerdict();
+      const activeVerdict = state.manualVerdict || autoVerdict.code;
+
+      const btnAutoReset = document.getElementById('btnAutoVerdict');
+      const hintEl = document.getElementById('verdictReasonHint');
+      if (state.manualVerdict) {
+        btnAutoReset.classList.remove('hidden');
+        hintEl.textContent = 'Manual verdict override active. Tap "Reset to Auto-Verdict" to let checklist decide.';
+      } else {
+        btnAutoReset.classList.add('hidden');
+        hintEl.textContent = autoVerdict.reason;
+      }
+
+      const verdictStyles = {
+        BUY: {
+          active: 'bg-emerald-600 text-white border-emerald-700 shadow-sm',
+          inactive: 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-50',
+          label: '🟢 BUY (CLEAN)',
+          defaultSummary: 'Solid mechanical, structural, and paperwork condition with no immediate major repairs required.'
+        },
+        NEGOTIATE: {
+          active: 'bg-amber-500 text-slate-950 border-amber-600 shadow-sm',
+          inactive: 'bg-white text-slate-700 border-slate-300 hover:bg-amber-50',
+          label: '🟡 NEGOTIATE PRICE (REPAIRS NEEDED)',
+          defaultSummary: `Core vehicle is viable, but needs ${formatZMW(totalRepairs)} in immediate repairs/servicing—use findings to negotiate price down.`
+        },
+        WALK_AWAY: {
+          active: 'bg-rose-600 text-white border-rose-700 shadow-sm',
+          inactive: 'bg-white text-slate-700 border-slate-300 hover:bg-rose-50',
+          label: '🔴 WALK AWAY (CRITICAL FAULTS)',
+          defaultSummary: 'Major mechanical, structural, or ZRA/RTSA paperwork red flags found. High financial risk—do not buy.'
+        }
+      };
+
+      ['BUY', 'NEGOTIATE', 'WALK_AWAY'].forEach(code => {
+        const btn = document.getElementById(`verdictBtn_${code}`);
+        btn.className = `py-3 px-2 rounded-xl border-2 text-xs sm:text-sm font-extrabold transition text-center ${
+          activeVerdict === code ? verdictStyles[code].active : verdictStyles[code].inactive
+        }`;
+      });
+
+      // Update Sticky Bottom Bar
+      document.getElementById('bottomVerdictBadge').textContent = `Verdict: ${verdictStyles[activeVerdict].label}`;
+      document.getElementById('bottomOfferSummary').textContent = asking > 0
+        ? `Repairs: ${formatZMW(totalRepairs)} | Offer: ${formatZMW(recommendedOffer)}`
+        : `${checkedCount}/25 checked | Repairs: ${formatZMW(totalRepairs)}`;
+
+      // 4. Build Itemized Repairs List
+      const repairItems = CHECKLIST_ITEMS.filter(i => {
+        const c = state.checks[i.id];
+        return c && (c.status === 'ISSUE' || c.status === 'CRITICAL' || (parseFloat(c.cost) || 0) > 0);
+      });
+
+      let repairsTextBlock = '';
+      if (repairItems.length === 0) {
+        repairsTextBlock = '• None flagged (0 immediate repairs noted)\n• *Total Estimated Immediate Costs:* *K0*';
+      } else {
+        const lines = repairItems.map((item, idx) => {
+          const c = state.checks[item.id];
+          const desc = c.note?.trim() ? `${item.title} (${c.note.trim()})` : item.title;
+          const tag = c.status === 'CRITICAL' ? ' [CRITICAL]' : '';
+          const costVal = parseFloat(c.cost) || 0;
+          const costStr = costVal > 0 ? `*${formatZMW(costVal)}*` : '*Quote TBD*';
+          return `${idx + 1}. ${desc}${tag}: ${costStr}`;
+        });
+        lines.push(`• *Total Estimated Immediate Costs:* *${formatZMW(totalRepairs)}*`);
+        repairsTextBlock = lines.join('\n');
+      }
+
+      // 5. Build Negotiation Advice Block
+      let negotiationBlock = '';
+      if (asking > 0) {
+        negotiationBlock =
+          `• *Seller Asking Price:* ${formatZMW(asking)}\n` +
+          `• *Recommended Offer:* *${formatZMW(recommendedOffer)}*` +
+          (totalRepairs > 0
+            ? ` _(Deducting ${formatZMW(totalRepairs)} for immediate repairs shown in attached photos)_`
+            : ` _(Fair market price given clean inspection)_`);
+      } else {
+        negotiationBlock =
+          `• *Seller Asking Price:* [Not provided]\n` +
+          `• *Recommended Deduction:* *${formatZMW(totalRepairs)}* off seller's asking price`;
+      }
+
+      // 6. Assemble Full Formatted WhatsApp Report
+      const displayDate = state.date || getTodayISO();
+      const displayLoc = state.location.trim() || 'Lusaka';
+      const displayCar = state.carModel.trim() || '[Year, Make & Model]';
+      const displayPlate = state.plateVin.trim().toUpperCase() || '[Plate / VIN]';
+      const displayMileage = state.mileage.trim() || '[Odometer km]';
+      const summarySentence = state.customSummary.trim() || verdictStyles[activeVerdict].defaultSummary;
+
+      const inspectorName = inspectorProfile.name.trim() || 'Independent Mobile Inspector';
+      const inspectorPhone = inspectorProfile.phone.trim() ? ` (${inspectorProfile.phone.trim()})` : '';
+
+      const reportText =
+`*PRE-PURCHASE VEHICLE INSPECTION REPORT* 🚗🔧
+*Date:* ${displayDate} | *Location:* ${displayLoc}
+*Score:* ${checkedCount}/25 Points Checked
+
+*VEHICLE DETAILS*
+• *Car:* ${displayCar}
+• *Reg / VIN:* ${displayPlate}
+• *Displayed Mileage:* ${displayMileage}
+
+*OVERALL VERDICT:* *${verdictStyles[activeVerdict].label}*
+_${summarySentence}_
+
+━━━━━━━━━━━━━━━━━━━━
+*SYSTEM-BY-SYSTEM SUMMARY*
+• *ZRA & RTSA Docs:* ${buildSystemLine('cat_docs', 'White Book, VIN, ZRA duty & RTSA discs verified')}
+• *Engine & Cooling:* ${buildSystemLine('cat_engine', 'Clean cold start, healthy oil, coolant & charging')}
+• *Body & Chassis:* ${buildSystemLine('cat_exterior', 'Straight frame, clean panel gaps & healthy tires')}
+• *Interior & Electrics:* ${buildSystemLine('cat_interior', 'Cold A/C, working warning bulbs & honest wear')}
+• *Gearbox, Brakes & Suspension:* ${buildSystemLine('cat_road', 'Smooth shifts, tight suspension & strong brakes')}
+
+━━━━━━━━━━━━━━━━━━━━
+*ESTIMATED REPAIRS NEEDED (LUSAKA RATES)*
+${repairsTextBlock}
+
+*NEGOTIATION ADVICE*
+${negotiationBlock}
+
+_Inspected by: ${inspectorName} – Lusaka Mobile Mechanic & Inspector${inspectorPhone}_`;
+
+      document.getElementById('whatsappReportPreview').textContent = reportText;
+
+      // Update direct WhatsApp Share Link
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(reportText)}`;
+      document.getElementById('btnShareWhatsApp').href = waUrl;
+    }
+
+    // Copy report text to clipboard with execCommand fallback for mobile/iframe compatibility
+    function copyReportToClipboard() {
+      const reportText = document.getElementById('whatsappReportPreview').textContent;
+      const textArea = document.createElement('textarea');
+      textArea.value = reportText;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-9999px';
+      textArea.style.top = '0';
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+
+      let success = false;
+      try {
+        success = document.execCommand('copy');
+      } catch (err) {
+        success = false;
+      }
+      document.body.removeChild(textArea);
+
+      if (!success && navigator.clipboard) {
+        navigator.clipboard.writeText(reportText).catch(() => {});
+      }
+
+      // Visual button feedback + toast
+      const btnLabel = document.getElementById('copyBtnLabel');
+      const originalText = btnLabel.textContent;
+      btnLabel.textContent = '✓ Copied! Paste in WhatsApp';
+      showToast('Report copied! Ready to paste in WhatsApp.');
+
+      setTimeout(() => {
+        btnLabel.textContent = originalText;
+      }, 2500);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastBanner');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    function scrollToReport() {
+      document.getElementById('reportSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Modal controls for Resetting
+    function confirmResetModal() {
+      const modal = document.getElementById('resetModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('resetModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function executeResetForNextCar() {
+      state = createDefaultInspectionState();
+      persistState();
+      syncHeaderInputsFromState();
+      renderChecklist();
+      recalculateAndRenderReport();
+      closeResetModal();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Cleared for next car inspection!');
+    }
+
+    // Bind header & summary inputs
+    function syncHeaderInputsFromState() {
+      document.getElementById('inpDate').value = state.date || getTodayISO();
+      document.getElementById('inpLocation').value = state.location || '';
+      document.getElementById('inpCarModel').value = state.carModel || '';
+      document.getElementById('inpPlateVin').value = state.plateVin || '';
+      document.getElementById('inpMileage').value = state.mileage || '';
+      document.getElementById('inpAskingPrice').value = state.askingPrice || '';
+      document.getElementById('inpCustomSummary').value = state.customSummary || '';
+
+      document.getElementById('inpInspectorName').value = inspectorProfile.name || '';
+      document.getElementById('inpInspectorPhone').value = inspectorProfile.phone || '';
+    }
+
+    function bindInputListeners() {
+      const fieldMap = [
+        { id: 'inpDate', key: 'date' },
+        { id: 'inpLocation', key: 'location' },
+        { id: 'inpCarModel', key: 'carModel' },
+        { id: 'inpPlateVin', key: 'plateVin' },
+        { id: 'inpMileage', key: 'mileage' },
+        { id: 'inpAskingPrice', key: 'askingPrice' },
+        { id: 'inpCustomSummary', key: 'customSummary' }
+      ];
+
+      fieldMap.forEach(({ id, key }) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          state[key] = e.target.value;
+          persistState();
+          recalculateAndRenderReport();
+        });
+      });
+
+      document.getElementById('inpInspectorName').addEventListener('input', (e) => {
+        inspectorProfile.name = e.target.value;
+        persistState();
+        recalculateAndRenderReport();
+      });
+
+      document.getElementById('inpInspectorPhone').addEventListener('input', (e) => {
+        inspectorProfile.phone = e.target.value;
+        persistState();
+        recalculateAndRenderReport();
+      });
+    }
+
+    // Initialize app on load
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSavedState();
+      syncHeaderInputsFromState();
+      bindInputListeners();
+      renderChecklist();
+      recalculateAndRenderReport();
+    });
+  </script>
+</body>
+</html>
+```
